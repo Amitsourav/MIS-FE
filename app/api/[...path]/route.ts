@@ -3,6 +3,8 @@ import { backendUrl } from "@/lib/server/backend";
 import { TOKEN_COOKIE, ROLE_COOKIE, BRAND_COOKIE } from "@/lib/constants";
 
 export const runtime = "nodejs";
+// Sheet uploads add up to 500 students in the CRM, which takes a while.
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 // Catch-all BFF proxy: forwards method/body/query to ${API_URL}/<path>,

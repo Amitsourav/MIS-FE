@@ -22,6 +22,8 @@ import type {
   ChatPost,
   ChatLatest,
   ProviderOut,
+  LeadIn,
+  LeadsAddOut,
   ProviderSourceOut,
   ProviderUserCreated,
   ProviderUserOut,
@@ -345,6 +347,7 @@ export function useUpdateProvider(id: string) {
       contact_email?: string;
       is_active?: boolean;
       is_demo?: boolean;
+      can_upload_leads?: boolean;
     }) =>
       api.put<ProviderOut>(`/admin/providers/${id}`, body).then((r) => r.data),
     onSuccess: () => {
@@ -551,4 +554,32 @@ export async function previewInvoice(fd: FormData): Promise<Blob> {
     }
     throw err;
   }
+}
+
+// ---------------- partner-added leads ----------------
+// Each goes to the CRM under the partner's own source; the answer is per row.
+export function useAddLeads() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (leads: LeadIn[]) =>
+      api.post<LeadsAddOut>("/provider/leads", { leads }).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["leads"] }),
+  });
+}
+
+export function useUploadLeads() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      return api
+        .post<LeadsAddOut>("/provider/leads/upload", fd, {
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 180_000,
+        })
+        .then((r) => r.data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["leads"] }),
+  });
 }

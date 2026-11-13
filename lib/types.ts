@@ -41,6 +41,35 @@ export interface Me {
   provider_name?: string | null;
   brand?: Brand | null; // company scope; null = super-admin
   is_demo?: boolean; // provider logins: true for a sales-demo partner
+  can_upload_leads?: boolean; // provider logins: may add students (form or sheet)
+}
+
+// --- partner-added leads ---
+export interface LeadIn {
+  full_name: string;
+  phone: string;
+  email?: string;
+  city?: string;
+  target_degree?: string;
+  target_intake?: string;
+  preferred_countries?: string; // comma-separated
+  loan_amount?: string; // FundMyCampus
+  budget?: string; // Admitverse
+  notes?: string;
+}
+export interface LeadAddRow {
+  line: number; // sheet row (header = 1); form: 1
+  full_name: string | null;
+  phone: string | null;
+  status: "created" | "duplicate" | "error";
+  lead_id: string | null;
+  detail: string | null;
+}
+export interface LeadsAddOut {
+  created: number;
+  duplicates: number;
+  errors: number;
+  rows: LeadAddRow[];
 }
 
 // --- metrics ---
@@ -216,6 +245,7 @@ export interface ProviderOut {
   contact_email: string | null;
   is_active: boolean;
   is_demo: boolean; // sales-demo partner: sees "AI Calling", left out of the leaderboard
+  can_upload_leads: boolean; // may add students from the portal
   created_at: string;
   updated_at: string;
 }

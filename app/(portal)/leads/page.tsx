@@ -6,6 +6,7 @@ import { useUrlFilters } from "@/lib/use-filters";
 import { useLeads, useMessagesLatest, useStages } from "@/lib/queries";
 import { leadsQuery } from "@/lib/filters";
 import { LeadsTable } from "@/components/leads-table";
+import { AddLeadsButton } from "@/components/leads/add-leads";
 import { QueryError } from "@/components/query-error";
 import { useLastGood } from "@/lib/use-last-good";
 import { useStageTones } from "@/lib/stage-colors";
@@ -77,10 +78,13 @@ export default function LeadsPage() {
             Every lead you&apos;ve sent us, with where it stands today.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={exportCsv} disabled={total === 0}>
-          <Download className="h-4 w-4" />
-          Export CSV
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <AddLeadsButton />
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={total === 0}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters row */}

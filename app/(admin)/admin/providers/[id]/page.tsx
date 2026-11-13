@@ -186,6 +186,21 @@ function EditProviderCard({ id }: { id: string }) {
             }
           />
         </div>
+        <div className="flex items-center justify-between rounded-md border p-3">
+          <div>
+            <p className="text-sm font-medium">Can add students</p>
+            <p className="text-xs text-muted-foreground">
+              Shows &quot;Add students&quot; on their Leads page (form or CSV / Excel). Students go to the CRM
+              under their source, unassigned.
+            </p>
+          </div>
+          <Switch
+            checked={provider.can_upload_leads}
+            onCheckedChange={(checked) =>
+              update.mutate({ can_upload_leads: checked }, { onError: (e) => toast.error(errorMessage(e)) })
+            }
+          />
+        </div>
         <Button onClick={save} disabled={update.isPending}>
           {update.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Save changes
