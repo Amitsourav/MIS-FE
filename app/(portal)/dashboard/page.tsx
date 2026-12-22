@@ -3,8 +3,6 @@
 import { useState } from "react";
 import {
   Inbox,
-  Users,
-  CheckCircle2,
   TrendingUp,
   ShieldCheck,
   Percent,
@@ -21,10 +19,11 @@ import {
   useQuality,
   useLeadFunnel,
   usePayouts,
+  useStages,
 } from "@/lib/queries";
 import { KpiCardSkeleton } from "@/components/kpi-card";
 import { StatCard } from "@/components/payouts/stat-card";
-import { FunnelChart } from "@/components/charts/funnel-chart";
+import { CrmStages } from "@/components/charts/crm-stages";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { BrandSplitChart } from "@/components/charts/brand-split-chart";
 import { QualityPanel } from "@/components/charts/quality-panel";
@@ -48,6 +47,7 @@ export default function DashboardPage() {
   const brandSplit = useBrandSplit(filters);
   const quality = useQuality(filters);
   const leadFunnel = useLeadFunnel(filters);
+  const stages = useStages(filters);
   // Money tiles follow the dashboard dates (by the bank's release date). The
   // payout rate is all time. Both share the Payout page's cache when all time.
   const payouts = usePayouts(
@@ -63,10 +63,11 @@ export default function DashboardPage() {
   const bs = useLastGood(brandSplit);
   const ql = useLastGood(quality);
   const lf = useLastGood(leadFunnel);
+  const st = useLastGood(stages);
 
   const o = ov.data;
-  // FundMyCampus partners get the Loan pipeline; the canonical Conversion
-  // Funnel is only for Admitverse (it would repeat the same counts).
+  // FundMyCampus partners get the Loan pipeline; Admitverse partners get the
+  // CRM's own stages with counts.
   const loanPipeline = lf.data?.brand_supported;
   const showBrandSplit = (bs.data?.rows.length ?? 0) > 1;
   const money = payouts.data?.brand_supported ? payouts.data.summary : undefined;
@@ -101,6 +102,7 @@ export default function DashboardPage() {
             void brandSplit.refetch();
             void quality.refetch();
             void leadFunnel.refetch();
+            void stages.refetch();
           }}
         />
       ) : (
@@ -161,21 +163,27 @@ export default function DashboardPage() {
             </Card>
           ) : (
             <>
-              {/* Funnel (Admitverse only; FMC has the Loan pipeline above) + Trend */}
-              <div className={loanPipeline ? "grid gap-6" : "grid gap-6 lg:grid-cols-2"}>
-                {loanPipeline ? null : !o || (!lf.data && !lf.error) ? <ChartSkeleton /> : <FunnelChart funnel={o.funnel} />}
-                {tr.error ? (
-                  cardError(tr.error, trends.refetch)
-                ) : !tr.data ? (
-                  <ChartSkeleton />
-                ) : (
-                  <TrendChart
-                    points={tr.data.points}
-                    granularity={granularity}
-                    onGranularityChange={setGranularity}
-                  />
-                )}
-              </div>
+              {/* CRM stages (Admitverse only; FMC has the Loan pipeline above) */}
+              {lf.data?.brand_supported !== false ? null : st.error ? (
+                cardError(st.error, stages.refetch)
+              ) : !st.data ? (
+                <ChartSkeleton height={236} />
+              ) : (
+                <CrmStages stages={st.data} filters={filters} />
+              )}
+
+              {/* Trend */}
+              {tr.error ? (
+                cardError(tr.error, trends.refetch)
+              ) : !tr.data ? (
+                <ChartSkeleton />
+              ) : (
+                <TrendChart
+                  points={tr.data.points}
+                  granularity={granularity}
+                  onGranularityChange={setGranularity}
+                />
+              )}
 
               {/* Brand split (only when provider has both brands) */}
               {bs.error ? (
@@ -293,15 +301,15 @@ function LoanTiles({
   );
 }
 
-// Admitverse (no loans or payouts): lead outcomes.
+// Admitverse (no loans or payouts). Stage counts are in Lead stages below, under
+// the CRM's own names, so they aren't repeated here.
 function LeadTiles({ o }: { o: OverviewResponse }) {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
       <StatCard
         tone="navy"
-        label="Delivered"
+        label="Leads sent"
         value={int(o.funnel.delivered)}
-        sub="leads sent"
         icon={<Inbox className="h-4 w-4" />}
       />
       <StatCard
@@ -312,24 +320,10 @@ function LeadTiles({ o }: { o: OverviewResponse }) {
         icon={<ShieldCheck className="h-4 w-4" />}
       />
       <StatCard
-        tone="sky"
-        label="Qualified"
-        value={int(o.funnel.qualified)}
-        sub={`${pct(o.rates.qualification_rate)} rate`}
-        icon={<Users className="h-4 w-4" />}
-      />
-      <StatCard
         tone="emerald"
-        label="Converted"
+        label="Enrolled"
         value={int(o.funnel.converted)}
-        sub={`${int(o.funnel.lost)} lost`}
-        icon={<CheckCircle2 className="h-4 w-4" />}
-      />
-      <StatCard
-        tone="blue"
-        label="Conversion rate"
-        value={pct(o.rates.conversion_rate)}
-        sub={`contact ${pct(o.rates.contact_rate)}`}
+        sub={`${pct(ratio(o.funnel.converted, o.quality.valid), 2)} of valid leads`}
         icon={<TrendingUp className="h-4 w-4" />}
       />
     </div>
