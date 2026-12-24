@@ -491,6 +491,12 @@ function PayoutLine({
       <span className="font-semibold text-emerald-800">
         Your payout (without GST){withBank && item.bank_name ? ` · ${item.bank_name}` : ""}
       </span>
+      {item.payout_on_amount != null && (
+        <span>
+          <span className="text-muted-foreground">Payout calculated on </span>
+          <span className="font-medium tabular-nums">{inr(item.payout_on_amount)}</span>
+        </span>
+      )}
       <span>
         <span className="text-muted-foreground">Earned </span>
         <span className="font-medium tabular-nums">{inr(item.earned)}</span>

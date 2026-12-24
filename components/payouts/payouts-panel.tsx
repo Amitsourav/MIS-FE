@@ -175,7 +175,8 @@ export function PayoutsPanel({
       <div className="flex gap-3 rounded-xl border border-sky-100 bg-sky-50/70 px-4 py-3 text-sm text-sky-900">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
         <p>
-          You earn your rate on the amount the bank has released, and it grows with each tranche.
+          You earn your rate on the amount the bank has released, less any part that doesn&rsquo;t
+          earn a payout (such as insurance). It grows with each tranche.
           &lsquo;Paid&rsquo; is what FundMyCampus has paid you.
         </p>
       </div>

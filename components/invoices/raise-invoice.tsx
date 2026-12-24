@@ -385,6 +385,11 @@ function InvoiceStep({
                       <span className="font-medium text-slate-900">{s.full_name ?? "—"}</span>
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">{s.bank_name ?? "—"}</span>
+                    {s.payout_on != null && (
+                      <span className="block text-xs tabular-nums text-muted-foreground">
+                        Payout calculated on {inr(s.payout_on)}
+                      </span>
+                    )}
                   </span>
                   <span className="shrink-0 text-sm font-semibold tabular-nums">{inr(s.remaining)}</span>
                 </label>

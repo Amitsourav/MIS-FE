@@ -359,7 +359,10 @@ export interface PayoutItem {
   pf_paid_on: string | null; // information only; no longer the earning date
   first_disbursed_on: string | null; // YYYY-MM-DD — the bank's first release
   last_disbursed_on: string | null; // YYYY-MM-DD — latest release: the row's date (sort + filter)
-  disbursed_total: MoneyString; // released so far — the payout basis
+  disbursed_total: MoneyString; // released so far
+  // What the payout is worked out on: less than disbursed_total when FMC leaves
+  // part out. Null = agreed by hand; absent until the backend sends it.
+  payout_on_amount?: MoneyString | null;
   payout_basis: PayoutBasis;
   payout_rate: string | null; // percent, e.g. "0.60"; null when basis = "agreed"
   earned: MoneyString;
@@ -438,6 +441,7 @@ export interface EligibleStudent {
   full_name: string | null;
   bank_name: string | null; // null → "—"
   released: MoneyString; // what the bank released
+  payout_on?: MoneyString | null; // what the payout is worked out on; null = agreed by hand
   payout_due: MoneyString;
   payout_paid: MoneyString;
   on_open_invoices: MoneyString;

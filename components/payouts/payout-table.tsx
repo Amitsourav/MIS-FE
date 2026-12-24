@@ -38,7 +38,9 @@ export function PayoutTable({
   gst?: boolean; // the "With GST / Without GST" switch above the table
 }) {
   const showTds = items.some((r) => isPositive(r.tds));
-  const cols = 13 + (showSource ? 1 : 0) + (showTds ? 2 : 0);
+  // Null on agreed payouts, so the column goes when no row has one.
+  const showPayoutOn = items.some((r) => r.payout_on_amount != null);
+  const cols = 13 + (showSource ? 1 : 0) + (showTds ? 2 : 0) + (showPayoutOn ? 1 : 0);
   // Earned / Pending / Balance show GST on top; hover for the before-GST amount.
   // The rate is one setting, so any row's rate labels the columns.
   const hasGst = items.length > 0 && items[0].earned_with_gst != null;
@@ -60,10 +62,22 @@ export function PayoutTable({
             <TableHead className={cn(HEAD, "text-right")}>Loan amount</TableHead>
             <TableHead
               className={cn(HEAD, "whitespace-nowrap text-right")}
-              title="What the bank has released so far. Your payout is your rate on this."
+              title={
+                showPayoutOn
+                  ? "What the bank has released so far."
+                  : "What the bank has released so far. Your payout is your rate on this."
+              }
             >
               Disbursed so far
             </TableHead>
+            {showPayoutOn && (
+              <TableHead
+                className={cn(HEAD, "text-right")}
+                title="The part of the released money your payout is worked out on. Your payout is your rate on this."
+              >
+                Payout calculated on
+              </TableHead>
+            )}
             <TableHead className={HEAD}>Rate</TableHead>
             <TableHead className={cn(HEAD, "text-right")}>Earned{plus}</TableHead>
             <TableHead className={cn(HEAD, "text-right")}>Paid{plus}</TableHead>
@@ -121,6 +135,11 @@ export function PayoutTable({
                 </TableCell>
                 <TableCell className={MONEY}>{inr(row.loan_amount)}</TableCell>
                 <TableCell className={MONEY}>{inr(row.disbursed_total)}</TableCell>
+                {showPayoutOn && (
+                  <TableCell className={MONEY}>
+                    {row.payout_on_amount != null ? inr(row.payout_on_amount) : "—"}
+                  </TableCell>
+                )}
                 <TableCell>
                   {row.payout_basis === "agreed" ? (
                     <Badge className="border-transparent bg-slate-100 font-medium text-slate-700 hover:bg-slate-100">
