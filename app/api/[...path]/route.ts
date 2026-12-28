@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 // injects Authorization: Bearer <mis_token> from the cookie, and streams the
 // response back (including CSV downloads). On backend 401, clears cookies so the
 // client redirects to /login.
-async function handler(req: NextRequest, ctx: { params: { path: string[] } }) {
+async function handler(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const token = req.cookies.get(TOKEN_COOKIE)?.value;
-  const path = ctx.params.path.join("/");
+  const path = (await ctx.params).path.join("/");
   const search = req.nextUrl.search.replace(/^\?/, "");
 
   const headers: Record<string, string> = {};

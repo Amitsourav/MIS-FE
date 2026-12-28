@@ -150,6 +150,7 @@ function Sheet() {
           needed; Email, City, Course, Country, Intake, Loan amount / Budget and Notes are
           optional. Up to 500 students per file.
         </p>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download, not a page */}
         <a href="/api/provider/leads/template" className="mt-2 inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
           <Download className="h-4 w-4" />
           Download the template
