@@ -1,4 +1,5 @@
 {
+  // Pushes to main are built and deployed by Cloudflare Workers Builds.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mis-fe",
   "main": ".open-next/worker.js",
